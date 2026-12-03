@@ -1,6 +1,7 @@
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.ArrayList;
+import java.math.RoundingMode;
 
 class Trade {
     private String name;
@@ -64,6 +65,21 @@ class FixedFeePolicy implements FeePolicy {
         return BigDecimal.valueOf(10);
     }
 }
+class NavMath {
+    static final BigDecimal THOUSAND = new BigDecimal("1000");
+    static BigDecimal calculatePrice(BigDecimal netAsset, BigDecimal totalUnits){//순자산 * 1,000 / 총좌수
+        return netAsset.multiply(THOUSAND).divide(totalUnits, 2, RoundingMode.HALF_UP);
+    }
+
+    static BigDecimal amountToUnits(BigDecimal amount, BigDecimal price){//금액 * 1,000 / 기준가
+        return amount.multiply(THOUSAND).divide(price, 0, RoundingMode.DOWN);
+    }
+
+    static BigDecimal unitsToAmount(BigDecimal units, BigDecimal price){//좌수 * 기준가 / 1,000
+        return units.multiply(price).divide(THOUSAND, 0, RoundingMode.DOWN);
+    }
+}
+
 public class Main {
     public static void main(String[] args) {
 
@@ -86,5 +102,11 @@ public class Main {
         System.out.println(policy.calculate(total));
         policy = new FixedFeePolicy();
         System.out.println(policy.calculate(total));
-        }
+        System.out.println(NavMath.calculatePrice(new BigDecimal("7373000000"), new BigDecimal("7300000000")));
+        System.out.println(NavMath.calculatePrice(new BigDecimal("8050000000"), new BigDecimal("8030000000")));
+        System.out.println(NavMath.calculatePrice(new BigDecimal("998495"),new BigDecimal("1000000")));
+        System.out.println(NavMath.calculatePrice(new BigDecimal("998494"),new BigDecimal("1000000")));
+        System.out.println(NavMath.amountToUnits(new BigDecimal("737300000"), new BigDecimal("1010.00")));
+        System.out.println(NavMath.unitsToAmount(new BigDecimal("2190000000"), new BigDecimal("1002.49")));
+    }
 }
